@@ -1,4 +1,4 @@
-/* Each color is light-dark(light theme, dark theme). */
+/* Theme colors */
 :root {
   color-scheme: light dark;
   --bg: light-dark(#f6f7f2, #101b18);
@@ -50,7 +50,7 @@ img {
   height: 100%;
   object-fit: cover;
 }
-/* Clip the image so its gentle zoom stays inside the photo frame. */
+/* Image frames */
 .zoom {
   height: 100%;
   overflow: hidden;
@@ -156,7 +156,7 @@ p {
   height: 1px;
   background: var(--accent);
 }
-/* The header stays visible while scrolling. */
+/* Header */
 .site-header {
   position: sticky;
   z-index: 20;
@@ -165,7 +165,7 @@ p {
   background: var(--header);
   backdrop-filter: blur(16px);
 }
-/* Bootstrap opens and closes the menu; the colors are ours. */
+/* Navigation */
 .site-nav {
   min-height: 76px;
   padding-block: 0;
@@ -838,7 +838,7 @@ p {
   color: var(--subtle);
   font-size: .75rem;
 }
-/* Order in the navbar: logo, links, buttons. */
+/* Navigation layout */
 .nav-collapse {
   order: 1;
 }
@@ -857,7 +857,7 @@ p {
     height: 230px;
   }
 }
-/* Phones: buttons stay in the bar, links go in the drop-down menu. */
+/* Mobile navigation */
 @media (max-width: 767.98px) {
   .nav-actions {
     margin-left: auto;
@@ -895,11 +895,11 @@ p {
   }
   .menu-lines::before { transform: translateY(-6px); }
   .menu-lines::after { transform: translateY(6px); }
-  /* Open menu: the three lines turn into an X. */
+  /* Open menu icon */
   .menu-toggle[aria-expanded="true"] .menu-lines { background: transparent; }
   .menu-toggle[aria-expanded="true"] .menu-lines::before { background: var(--text); transform: rotate(45deg); }
   .menu-toggle[aria-expanded="true"] .menu-lines::after { background: var(--text); transform: rotate(-45deg); }
-  /* The menu floats over the page. No padding here, so it opens smoothly. */
+  /* Open menu */
   .nav-collapse {
     position: absolute;
     top: 100%;
@@ -1093,19 +1093,18 @@ p {
 .quiz-result[data-state="incomplete"] {
   color: #d09d67;
 }
-/* Reveal each block once as it enters the viewport. */
+/* Scroll reveals */
 .reveal-ready .reveal:not(.is-visible) {
   opacity: 0;
 }
 .reveal-ready .reveal.is-visible {
   animation: reveal-in .8s var(--ease-soft) var(--reveal-delay, 0ms) backwards;
 }
-/* "backwards" lets go of the element when it ends, so hover can move it. */
 @keyframes reveal-in {
   from { opacity: 0; transform: translateY(18px); }
 }
 
-/* Hover movement is for pointer devices; touch users keep the full content still. */
+/* Pointer hover */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .zoom:hover img {
     transform: scale(1.035);
@@ -1156,7 +1155,7 @@ p {
     transform-origin: left;
   }
 
-  /* Button arrows move in the direction they point. */
+  /* Button arrows */
   .button:hover span { transform: translateX(3px); }
   .button-small:hover span { transform: translate(2px, -2px); }
   .hero-actions .button:hover span { transform: translateY(3px); }
@@ -1210,19 +1209,18 @@ p {
   border-color: var(--accent);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 16%, transparent);
 }
-/* Quiz: mark the chosen answers. */
+/* Quiz */
 .quiz-form label.correct { color: var(--accent); font-weight: 650; }
 .quiz-form label.correct::after { content: "✓"; }
 .quiz-form label.wrong { color: #d09d67; }
 .quiz-form label.wrong::after { content: "✗"; }
 
-/* Small interaction details. */
 .site-header { transition: box-shadow .25s var(--ease-ui); }
 .site-header.scrolled {
   box-shadow: 0 6px 24px light-dark(rgba(38, 53, 40, .08), rgba(0, 0, 0, .25));
 }
 
-/* The underline leaves to the right and comes back from the left. */
+/* Link underline */
 .nav-links .nav-link::after, .footer-links a::after { transform-origin: right; }
 .nav-links .nav-link:focus-visible::after, .footer-links a:focus-visible::after {
   transform: scaleX(1);
@@ -1235,7 +1233,7 @@ p {
 .button span { display: inline-block; transition: transform .2s var(--ease-ui); }
 .nav-link:active, .text-link:active, .footer-links a:active { opacity: .65; }
 
-/* Quiz answers: highlight the row on hover and when selected. */
+/* Quiz answers */
 .quiz-form label {
   margin-inline: -8px;
   padding-inline: 8px;
@@ -1256,7 +1254,7 @@ p {
   from { opacity: 0; transform: rotate(-45deg) scale(.6); }
 }
 
-/* Reduced motion: the reveal is only a fade, nothing moves. */
+/* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   .reveal-ready .reveal.is-visible {
     animation: fade-in .6s ease var(--reveal-delay, 0ms) backwards !important;
@@ -1266,7 +1264,7 @@ p {
   from { opacity: 0; }
 }
 
-/* The large photos pop up when hovered. */
+/* Photo hover */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .hero-visual, .section-photo-wrap, .tips-image-wrap {
     transition: transform .4s var(--ease-soft);
@@ -1277,7 +1275,6 @@ p {
   .hero-visual:hover, .section-photo-wrap:hover, .tips-image-wrap:hover {
     transform: translateY(-10px) scale(1.04);
   }
-  /* The shadow is on .zoom so it follows the rounded shape of the photo. */
   .hero-visual:hover .zoom, .section-photo-wrap:hover .zoom, .tips-image-wrap:hover .zoom {
     box-shadow: 0 24px 45px light-dark(rgba(38, 53, 40, .28), rgba(0, 0, 0, .6));
   }

@@ -9,15 +9,13 @@
   const themeKey = 'ecolife-theme';
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // No saved choice = the CSS follows the system theme.
+  // Theme
   try {
     const savedTheme = localStorage.getItem(themeKey);
     if (savedTheme === 'light' || savedTheme === 'dark') {
       root.dataset.theme = savedTheme;
     }
-  } catch {
-    // Storage can be blocked; the button still works.
-  }
+  } catch {}
 
   function getTheme() {
     if (root.dataset.theme) return root.dataset.theme;
@@ -41,7 +39,6 @@
       updateThemeButton();
     };
 
-    // Cross-fade between themes where the browser supports it.
     if (document.startViewTransition && !reduceMotion) {
       document.startViewTransition(applyTheme);
     } else {
@@ -50,18 +47,16 @@
 
     try {
       localStorage.setItem(themeKey, nextTheme);
-    } catch {
-      // Not saved, but the theme stays for this visit.
-    }
+    } catch {}
   });
 
-  // Add a shadow under the header once the page is scrolled.
+  // Header
   const header = document.querySelector('.site-header');
   const updateHeader = () => header?.classList.toggle('scrolled', window.scrollY > 10);
   window.addEventListener('scroll', updateHeader, { passive: true });
   updateHeader();
 
-  // Update the menu button label for screen readers.
+  // Mobile menu
   navCollapse?.addEventListener('show.bs.collapse', () => {
     menuButton?.setAttribute('aria-label', 'Mbyll menunë');
   });
@@ -75,17 +70,15 @@
     }
   }
 
-  // The links scroll by themselves (CSS); we only close the menu.
   document.querySelectorAll('.site-nav a').forEach((link) => {
     link.addEventListener('click', closeMobileMenu);
   });
 
-  // A tap outside the navbar also closes the menu.
   document.addEventListener('click', (event) => {
     if (!event.target.closest('.site-nav')) closeMobileMenu();
   });
 
-  // Highlight the menu link of the section in the middle of the screen.
+  // Active section link
   if ('IntersectionObserver' in window) {
     const sectionObserver = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
@@ -103,13 +96,13 @@
     if (event.key === 'Escape') closeMobileMenu();
   });
 
-  // Reveal each block once, with a short stagger for items in the same row.
+  // Scroll reveals
   if ('IntersectionObserver' in window) {
     const revealObserver = new IntersectionObserver((entries, observer) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting || entry.boundingClientRect.top < 0) {
           entry.target.classList.add('is-visible');
-          observer.unobserve(entry.target); // done, stop watching it
+          observer.unobserve(entry.target);
         }
       });
     }, { rootMargin: '0px 0px -60px 0px' });
@@ -129,7 +122,7 @@
     quiz.querySelectorAll('label').forEach((label) => label.classList.remove('correct', 'wrong'));
   }
 
-  // A new choice removes the old result.
+  // Quiz
   quiz?.addEventListener('change', () => {
     clearMarks();
     quizResult.textContent = '';

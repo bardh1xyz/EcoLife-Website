@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
 
-# Remove the # below after replacing YOUR-DOMAIN.
-# Sitemap: https://YOUR-DOMAIN/sitemap.xml
+Sitemap: https://bardh1xyz.github.io/EcoLife-Website/sitemap.xml
