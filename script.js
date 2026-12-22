@@ -1,157 +1,71 @@
-(() => {
-  const root = document.documentElement;
-  const themeButton = document.querySelector('.theme-toggle');
-  const themeColor = document.querySelector('meta[name="theme-color"]');
-  const menuButton = document.querySelector('.menu-toggle');
-  const navCollapse = document.querySelector('#nav-links');
-  const quiz = document.querySelector('#quiz-form');
-  const quizResult = document.querySelector('#quiz-result');
-  const themeKey = 'ecolife-theme';
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const root = document.documentElement;
+const themeButton = document.querySelector('.theme-toggle');
+const themeColor = document.querySelector('meta[name="theme-color"]');
+const menu = document.querySelector('#nav-links');
+const quiz = document.querySelector('#quiz-form');
+const quizResult = document.querySelector('#quiz-result');
 
-  // Theme
-  try {
-    const savedTheme = localStorage.getItem(themeKey);
-    if (savedTheme === 'light' || savedTheme === 'dark') {
-      root.dataset.theme = savedTheme;
-    }
-  } catch {}
+// Ruaje temen e zgjedhur.
+const savedTheme = localStorage.getItem('ecolife-theme');
+if (savedTheme) root.dataset.theme = savedTheme;
 
-  function getTheme() {
-    if (root.dataset.theme) return root.dataset.theme;
-    return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-  }
+function updateThemeButton() {
+  const isLight = root.dataset.theme === 'light';
+  const label = isLight ? 'Kalo në temën e errët' : 'Kalo në temën e çelët';
+  themeButton.setAttribute('aria-label', label);
+  themeButton.setAttribute('title', label);
+  themeColor.setAttribute('content', isLight ? '#f6f7f2' : '#101b18');
+}
 
-  function updateThemeButton() {
-    const nextTheme = getTheme() === 'light' ? 'dark' : 'light';
-    const label = nextTheme === 'light' ? 'Kalo në temën e çelët' : 'Kalo në temën e errët';
-    themeButton?.setAttribute('aria-label', label);
-    themeButton?.setAttribute('title', label);
-    themeColor?.setAttribute('content', getTheme() === 'light' ? '#f6f7f2' : '#101b18');
-  }
+updateThemeButton();
 
+themeButton.addEventListener('click', () => {
+  root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+  localStorage.setItem('ecolife-theme', root.dataset.theme);
   updateThemeButton();
+});
 
-  themeButton?.addEventListener('click', () => {
-    const nextTheme = getTheme() === 'light' ? 'dark' : 'light';
-    const applyTheme = () => {
-      root.dataset.theme = nextTheme;
-      updateThemeButton();
-    };
-
-    if (document.startViewTransition && !reduceMotion) {
-      document.startViewTransition(applyTheme);
-    } else {
-      applyTheme();
+// Mbylle menune pasi zgjedhet nje lidhje.
+document.querySelectorAll('.site-nav a').forEach((link) => {
+  link.addEventListener('click', () => {
+    if (menu.classList.contains('show')) {
+      bootstrap.Collapse.getOrCreateInstance(menu).hide();
     }
-
-    try {
-      localStorage.setItem(themeKey, nextTheme);
-    } catch {}
   });
+});
 
-  // Header
-  const header = document.querySelector('.site-header');
-  const updateHeader = () => header?.classList.toggle('scrolled', window.scrollY > 10);
-  window.addEventListener('scroll', updateHeader, { passive: true });
-  updateHeader();
+const answers = { q1: 'a', q2: 'b', q3: 'b' };
 
-  // Mobile menu
-  navCollapse?.addEventListener('show.bs.collapse', () => {
-    menuButton?.setAttribute('aria-label', 'Mbyll menunë');
-  });
-  navCollapse?.addEventListener('hide.bs.collapse', () => {
-    menuButton?.setAttribute('aria-label', 'Hap menunë');
-  });
+// Kontrollo pergjigjet e kuizit.
+quiz.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const formData = new FormData(quiz);
+  const allAnswered = Object.keys(answers).every((question) => formData.has(question));
 
-  function closeMobileMenu() {
-    if (window.bootstrap && navCollapse?.classList.contains('show')) {
-      window.bootstrap.Collapse.getOrCreateInstance(navCollapse).hide();
-    }
+  quiz.querySelectorAll('label').forEach((label) => label.classList.remove('correct', 'wrong'));
+
+  if (!allAnswered) {
+    quizResult.textContent = 'Zgjidh një përgjigje për secilën pyetje.';
+    quizResult.dataset.state = 'incomplete';
+    return;
   }
 
-  document.querySelectorAll('.site-nav a').forEach((link) => {
-    link.addEventListener('click', closeMobileMenu);
+  let score = 0;
+  Object.entries(answers).forEach(([question, answer]) => {
+    const selected = quiz.querySelector(`input[name="${question}"]:checked`);
+    const isCorrect = selected.value === answer;
+    selected.closest('label').classList.add(isCorrect ? 'correct' : 'wrong');
+    if (isCorrect) score++;
   });
 
-  document.addEventListener('click', (event) => {
-    if (!event.target.closest('.site-nav')) closeMobileMenu();
-  });
+  quizResult.textContent = score === 3
+    ? 'Shkëlqyeshëm! I gjete të tria përgjigjet.'
+    : `Ke ${score} nga 3 përgjigje të sakta. Provo përsëri!`;
+  quizResult.dataset.state = score === 3 ? 'success' : 'retry';
+});
 
-  // Active section link
-  if ('IntersectionObserver' in window) {
-    const sectionObserver = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        document.querySelectorAll('.nav-links a').forEach((link) => {
-          link.classList.toggle('active', link.hash === `#${entry.target.id}`);
-        });
-      });
-    }, { rootMargin: '-45% 0px -50% 0px' });
-
-    document.querySelectorAll('main > section').forEach((section) => sectionObserver.observe(section));
-  }
-
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') closeMobileMenu();
-  });
-
-  // Scroll reveals
-  if ('IntersectionObserver' in window) {
-    const revealObserver = new IntersectionObserver((entries, observer) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting || entry.boundingClientRect.top < 0) {
-          entry.target.classList.add('is-visible');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { rootMargin: '0px 0px -60px 0px' });
-
-    root.classList.add('reveal-ready');
-    document.querySelectorAll('.reveal').forEach((item) => {
-      const siblings = Array.from(item.parentElement.children).filter(
-        (sibling) => sibling.classList.contains('reveal')
-      );
-      const index = siblings.indexOf(item);
-      item.style.setProperty('--reveal-delay', `${Math.min(index, 3) * 80}ms`);
-      revealObserver.observe(item);
-    });
-  }
-
-  function clearMarks() {
-    quiz.querySelectorAll('label').forEach((label) => label.classList.remove('correct', 'wrong'));
-  }
-
-  // Quiz
-  quiz?.addEventListener('change', () => {
-    clearMarks();
-    quizResult.textContent = '';
-  });
-
-  quiz?.addEventListener('submit', (event) => {
-    event.preventDefault();
-    const answers = new FormData(quiz);
-    const correctAnswers = { q1: 'a', q2: 'b', q3: 'b' };
-    const allAnswered = Object.keys(correctAnswers).every((question) => answers.has(question));
-
-    if (!allAnswered) {
-      quizResult.textContent = 'Zgjidh një përgjigje për secilën pyetje.';
-      quizResult.dataset.state = 'incomplete';
-      return;
-    }
-
-    clearMarks();
-    Object.entries(correctAnswers).forEach(([question, answer]) => {
-      const chosen = quiz.querySelector(`input[name="${question}"]:checked`);
-      chosen.closest('label').classList.add(chosen.value === answer ? 'correct' : 'wrong');
-    });
-
-    const score = Object.entries(correctAnswers).filter(
-      ([question, answer]) => answers.get(question) === answer
-    ).length;
-    quizResult.textContent = score === 3
-      ? 'Shkëlqyeshëm! I gjete të tria përgjigjet.'
-      : `Ke ${score} nga 3 përgjigje të sakta. Provo përsëri!`;
-    quizResult.dataset.state = score === 3 ? 'success' : 'retry';
-  });
-})();
+// Pastro shenjat kur ndryshon pergjigjja.
+quiz.addEventListener('change', () => {
+  quizResult.textContent = '';
+  quiz.querySelectorAll('label').forEach((label) => label.classList.remove('correct', 'wrong'));
+});

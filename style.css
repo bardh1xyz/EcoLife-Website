@@ -1093,16 +1093,7 @@ p {
 .quiz-result[data-state="incomplete"] {
   color: #d09d67;
 }
-/* Scroll reveals */
-.reveal-ready .reveal:not(.is-visible) {
-  opacity: 0;
-}
-.reveal-ready .reveal.is-visible {
-  animation: reveal-in .8s var(--ease-soft) var(--reveal-delay, 0ms) backwards;
-}
-@keyframes reveal-in {
-  from { opacity: 0; transform: translateY(18px); }
-}
+
 
 /* Pointer hover */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -1246,7 +1237,7 @@ p {
 
 @media (prefers-reduced-motion: no-preference) {
   .theme-icon { animation: icon-in .3s var(--ease-ui); }
-  .quiz-result:not(:empty) { animation: reveal-in .3s var(--ease-ui); }
+  .quiz-result:not(:empty) { animation: icon-in .3s var(--ease-ui); }
   .quiz-form label.correct::after,
   .quiz-form label.wrong::after { animation: icon-in .3s var(--ease-ui); }
 }
@@ -1254,15 +1245,7 @@ p {
   from { opacity: 0; transform: rotate(-45deg) scale(.6); }
 }
 
-/* Reduced motion */
-@media (prefers-reduced-motion: reduce) {
-  .reveal-ready .reveal.is-visible {
-    animation: fade-in .6s ease var(--reveal-delay, 0ms) backwards !important;
-  }
-}
-@keyframes fade-in {
-  from { opacity: 0; }
-}
+
 
 /* Photo hover */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -1279,3 +1262,5 @@ p {
     box-shadow: 0 24px 45px light-dark(rgba(38, 53, 40, .28), rgba(0, 0, 0, .6));
   }
 }
+
+
